@@ -1,0 +1,254 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// User & Authentication
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?   // Hashed password for email/password auth
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  accounts  Account[]
+  sessions  Session[]
+  orders    Order[]
+  wishlist  Wishlist[]
+
+  @@map("users")
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ============================================
+// Products (from CodesWholesale)
+// ============================================
+
+model Product {
+  id          String   @id @default(cuid())
+  cwProductId String   @unique // CodesWholesale Product ID
+  
+  // Basic Info
+  title       String
+  description String   @db.Text
+  platform    String   // Steam, Epic Games, GOG, etc.
+  region      String   // Global, EU, US, etc.
+  languages   String[] // Supported languages
+  
+  // Pricing
+  costPrice     Decimal  @db.Decimal(10, 2) // What we pay to CodesWholesale
+  sellingPrice  Decimal  @db.Decimal(10, 2) // What we charge customers
+  
+  // Stock & Availability
+  stock         Int      @default(0)
+  isAvailable   Boolean  @default(true)
+  
+  // Media
+  imageUrl      String?
+  coverImageUrl String?
+  
+  // Categorization (for our Indie/Cozy/Puzzle niche)
+  category      ProductCategory @default(INDIE)
+  tags          String[]        // cozy, puzzle, relaxing, etc.
+  
+  // Metadata
+  developer     String?
+  publisher     String?
+  releaseDate   DateTime?
+  
+  // Sync tracking
+  lastSyncedAt  DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  orderItems OrderItem[]
+  wishlist   Wishlist[]
+
+  @@index([category])
+  @@index([isAvailable])
+  @@index([cwProductId])
+  @@map("products")
+}
+
+enum ProductCategory {
+  INDIE
+  COZY
+  PUZZLE
+  SIMULATION
+  OTHER
+}
+
+// ============================================
+// Orders & Payments
+// ============================================
+
+model Order {
+  id        String      @id @default(cuid())
+  userId    String
+  user      User        @relation(fields: [userId], references: [id])
+  
+  // Order details
+  status    OrderStatus @default(PENDING)
+  total     Decimal     @db.Decimal(10, 2)
+  
+  // Payment tracking
+  stripePaymentIntentId String? @unique
+  stripePaymentStatus   String?
+  
+  // CodesWholesale tracking
+  cwOrderId String? @unique
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING       // Payment initiated
+  PROCESSING    // Payment confirmed, fetching keys
+  COMPLETED     // Keys delivered
+  FAILED        // Payment or key delivery failed
+  REFUNDED      // Order refunded
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  
+  quantity  Int      @default(1)
+  price     Decimal  @db.Decimal(10, 2) // Price at time of purchase
+  
+  // Game key (encrypted)
+  gameKey   String?  @db.Text
+  keyDeliveredAt DateTime?
+  
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ============================================
+// Wishlist
+// ============================================
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@map("wishlist")
+}
+
+// ============================================
+// Sync Logs (for CodesWholesale sync tracking)
+// ============================================
+
+model SyncLog {
+  id          String   @id @default(cuid())
+  type        SyncType
+  status      SyncStatus
+  
+  // Metrics
+  itemsProcessed Int     @default(0)
+  itemsAdded     Int     @default(0)
+  itemsUpdated   Int     @default(0)
+  itemsFailed    Int     @default(0)
+  
+  // Error tracking
+  errorMessage   String?  @db.Text
+  
+  // Timestamps
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  
+  @@index([type, status])
+  @@map("sync_logs")
+}
+
+enum SyncType {
+  FULL_CATALOG  // Complete catalog sync
+  INCREMENTAL   // Update existing products
+  PRICE_UPDATE  // Price and stock update only
+}
+
+enum SyncStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
