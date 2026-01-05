@@ -1,15 +1,27 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Orbitron, Inter, JetBrains_Mono } from 'next/font/google'
+import { Navbar } from "@/components/layout/Navbar"
+import { Footer } from "@/components/layout/Footer"
+import { SessionProvider } from "@/components/providers/SessionProvider"
+import { Toaster } from "@/components/ui/toaster"
 import './globals.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+const orbitron = Orbitron({
+  variable: '--font-orbitron',
   subsets: ['latin'],
+  display: 'swap',
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const inter = Inter({
+  variable: '--font-inter',
   subsets: ['latin'],
+  display: 'swap',
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -23,11 +35,18 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${orbitron.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased bg-dark-900 text-light-100 min-h-screen flex flex-col`}
       >
-        {children}
+        <SessionProvider>
+          <Navbar />
+          <main className="flex-1 flex flex-col">
+            {children}
+          </main>
+          <Footer />
+          <Toaster />
+        </SessionProvider>
       </body>
     </html>
   )

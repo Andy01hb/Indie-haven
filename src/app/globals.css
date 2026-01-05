@@ -1,26 +1,143 @@
 @import 'tailwindcss';
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Cyber Cyan - Primary */
+  --cyan-50: #E0F7FF;
+  --cyan-100: #B3ECFF;
+  --cyan-200: #80E1FF;
+  --cyan-300: #4DD5FF;
+  --cyan-400: #1ACAFF;
+  --cyan-500: #00D9FF;
+  --cyan-600: #00AECC;
+  --cyan-700: #008399;
+  --cyan-800: #005866;
+  --cyan-900: #002D33;
+
+  /* Electric Magenta - Accent */
+  --magenta-50: #FFE5FF;
+  --magenta-100: #FFBFFF;
+  --magenta-200: #FF99FF;
+  --magenta-300: #FF66FF;
+  --magenta-400: #FF33FF;
+  --magenta-500: #FF00FF;
+  --magenta-600: #CC00CC;
+  --magenta-700: #990099;
+  --magenta-800: #660066;
+  --magenta-900: #330033;
+
+  /* Neon Gold - Highlights */
+  --gold-50: #FFFBE5;
+  --gold-100: #FFF4B8;
+  --gold-200: #FFED85;
+  --gold-300: #FFE652;
+  --gold-400: #FFDF26;
+  --gold-500: #FFD700;
+  --gold-600: #CCAC00;
+  --gold-700: #998100;
+  --gold-800: #665600;
+  --gold-900: #332B00;
+
+  /* Dark Backgrounds */
+  --dark-50: #F5F5F5;
+  --dark-100: #E5E5E5;
+  --dark-200: #CCCCCC;
+  --dark-300: #999999;
+  --dark-400: #666666;
+  --dark-500: #333333;
+  --dark-600: #262626;
+  --dark-700: #1A1A1A;
+  --dark-800: #0D0D0D;
+  --dark-900: #000000;
+
+  /* Light Text */
+  --light-50: #FFFFFF;
+  --light-100: #FAFAFA;
+  --light-200: #F5F5F5;
+  --light-300: #E0E0E0;
+  --light-400: #BDBDBD;
+  --light-500: #9E9E9E;
+
+  /* Semantic Colors */
+  --background: var(--dark-900);
+  --foreground: var(--light-50);
 }
 
 @theme inline {
+  /* Color Palette */
+  --color-cyan-50: var(--cyan-50);
+  --color-cyan-100: var(--cyan-100);
+  --color-cyan-200: var(--cyan-200);
+  --color-cyan-300: var(--cyan-300);
+  --color-cyan-400: var(--cyan-400);
+  --color-cyan-500: var(--cyan-500);
+  --color-cyan-600: var(--cyan-600);
+  --color-cyan-700: var(--cyan-700);
+  --color-cyan-800: var(--cyan-800);
+  --color-cyan-900: var(--cyan-900);
+
+  --color-magenta-50: var(--magenta-50);
+  --color-magenta-100: var(--magenta-100);
+  --color-magenta-200: var(--magenta-200);
+  --color-magenta-300: var(--magenta-300);
+  --color-magenta-400: var(--magenta-400);
+  --color-magenta-500: var(--magenta-500);
+  --color-magenta-600: var(--magenta-600);
+  --color-magenta-700: var(--magenta-700);
+  --color-magenta-800: var(--magenta-800);
+  --color-magenta-900: var(--magenta-900);
+
+  --color-gold-50: var(--gold-50);
+  --color-gold-100: var(--gold-100);
+  --color-gold-200: var(--gold-200);
+  --color-gold-300: var(--gold-300);
+  --color-gold-400: var(--gold-400);
+  --color-gold-500: var(--gold-500);
+  --color-gold-600: var(--gold-600);
+  --color-gold-700: var(--gold-700);
+  --color-gold-800: var(--gold-800);
+  --color-gold-900: var(--gold-900);
+
+  --color-dark-50: var(--dark-50);
+  --color-dark-100: var(--dark-100);
+  --color-dark-200: var(--dark-200);
+  --color-dark-300: var(--dark-300);
+  --color-dark-400: var(--dark-400);
+  --color-dark-500: var(--dark-500);
+  --color-dark-600: var(--dark-600);
+  --color-dark-700: var(--dark-700);
+  --color-dark-800: var(--dark-800);
+  --color-dark-900: var(--dark-900);
+
+  /* Fonts */
+  --font-orbitron: var(--font-orbitron);
+  --font-inter: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+  
+  /* Semantic */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+}
+
+/* Custom Utilities */
+@utility glow-cyan {
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.5), 0 0 40px rgba(0, 217, 255, 0.3);
+}
+
+@utility glow-magenta {
+  box-shadow: 0 0 20px rgba(255, 0, 255, 0.5), 0 0 40px rgba(255, 0, 255, 0.3);
+}
+
+@utility glow-gold {
+  box-shadow: 0 0 25px rgba(255, 215, 0, 0.6), 0 0 50px rgba(255, 215, 0, 0.4);
+}
+
+@utility text-glow {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 }
